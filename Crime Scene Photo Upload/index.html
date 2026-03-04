@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crime Scene Photo Upload</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/pica@8.0.0/dist/pica.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Courier New', Courier, monospace;
+      background: url('./assets/background.jpg') no-repeat center center fixed;
+      background-size: cover;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: auto;
+      padding: 40px 20px;
+    }
+
+    header h1 {
+      font-family: 'Special Elite', monospace;
+      text-align: center;
+      font-size: 5rem;
+      color: black;
+      margin-bottom: 40px;
+    }
+
+    .student-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 0px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+
+    .input-group label {
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    .input-group input,
+    .input-group select {
+      padding: 10px;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #333;
+      border-radius: 5px;
+      width: 200px;
+      text-align: center;
+    }
+
+    .upload-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0px;
+      justify-content: space-around;
+    }
+
+    .upload-card {
+      width: 540px;
+      background: none;
+      border: none;
+      text-align: center;
+    }
+
+    .preview {
+      width: 100%;
+      height: 450px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      margin-bottom: 0px;
+    }
+
+    #preview-overview { background-image: url('./assets/overview-placeholder.png'); }
+    #preview-midrange { background-image: url('./assets/midrange-placeholder.png'); }
+    #preview-closeup { background-image: url('./assets/closeup-placeholder.png'); }
+    #preview-marker { background-image: url('./assets/marker-placeholder.png'); }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 6px;
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #333;
+      border-radius: 5px;
+    }
+
+    .file-list {
+      font-size: 0.9rem;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 8px 12px;
+      border-radius: 5px;
+      margin-top: 8px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .submit-btn {
+      display: block;
+      margin: 40px auto;
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      background: #000;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .confirmation-message,
+    .uploading-message {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #000;
+      color: #0f0;
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      box-shadow: 0 0 10px #0f0;
+      z-index: 9999;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @media screen and (max-width: 768px) {
+      .upload-section { flex-direction: column; align-items: center; }
+      .upload-card { width: 90%; }
+      .student-info { flex-direction: column; align-items: center; }
+      .input-group select, .input-group input { width: 90%; max-width: 300px; }
+      .submit-btn { width: 90%; max-width: 300px; }
+      .preview { height: 300px; }
+      .upload-card .preview { margin-bottom: 0px; }
+      .upload-card input[type="file"] { margin-bottom: 0px; }
+      .file-list { margin-top: 0px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>CRIME SCENE PHOTOS</h1>
+    </header>
+
+    <section class="student-info">
+      <div class="input-group">
+        <label for="studentName">Name:</label>
+        <input type="text" id="studentName" required placeholder="Enter your name" />
+      </div>
+
+      <div class="input-group">
+        <label for="studentEmail">Email:</label>
+        <input type="email" id="studentEmail" required placeholder="Enter your school email" />
+      </div>
+
+      <div class="input-group">
+        <label for="classPeriod">Class Period:</label>
+        <select id="classPeriod">
+          <option value="">-- Select Period --</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="groupNumber">Group Number:</label>
+        <select id="groupNumber">
+          <option value="">-- Select Group --</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+          <option>9</option><option>10</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="teacherName">Teacher:</label>
+        <select id="teacherName">
+          <option value="">-- Select Teacher --</option>
+          <option>Kirk</option>
+          <option>Corkren</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="upload-section">
+      <div class="upload-card">
+        <div class="preview" id="preview-overview"></div>
+        <input type="file" id="upload-overview" accept="image/*" multiple />
+        <div class="file-list" id="list-overview"></div>
+      </div>
+
+      <div class="upload-card">
+        <div class="preview" id="preview-midrange"></div>
+        <input type="file" id="upload-midrange" accept="image/*" multiple />
+        <div class="file-list" id="list-midrange"></div>
+      </div>
+
+      <div class="upload-card">
+        <div class="preview" id="preview-closeup"></div>
+        <input type="file" id="upload-closeup" accept="image/*" multiple />
+        <div class="file-list" id="list-closeup"></div>
+      </div>
+
+     <div class="upload-card">
+       <div class="preview" id="preview-marker"></div>
+       <input type="file" id="upload-marker" accept="image/*" multiple />
+       <div class="file-list" id="list-marker"></div>
+     </div>
+
+    </div>
+
+    <button class="submit-btn" onclick="submitForm()">Submit All Photos</button>
+  </div>
+
+  <script>
+    // ✅ PASTE YOUR WEB APP URL HERE (from Deploy > Web App)
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwDiU3zIMVMC_HZtMmcKw8hj2M73WzkNEhkrxGuYpU0m4Cqgq-9N9pYryS1kZDgxHkS/exec";
+
+    function displayFileNames(inputId, listId) {
+      const input = document.getElementById(inputId);
+      const listDiv = document.getElementById(listId);
+
+      input.addEventListener("change", () => {
+        const files = input.files;
+        const fileList = document.createElement("ul");
+        fileList.style.paddingLeft = "10px";
+        for (let i = 0; i < files.length; i++) {
+          const li = document.createElement("li");
+          li.textContent = files[i].name;
+          fileList.appendChild(li);
+        }
+        listDiv.innerHTML = "";
+        listDiv.appendChild(fileList);
+      });
+    }
+
+    ["overview", "midrange", "closeup", "marker"].forEach(type => {
+      displayFileNames(`upload-${type}`, `list-${type}`);
+    });
+
+    async function submitForm() {
+      const name = document.getElementById("studentName").value.trim();
+      const email = document.getElementById("studentEmail").value.trim();
+      const period = document.getElementById("classPeriod").value;
+      const group = document.getElementById("groupNumber").value;
+      const teacher = document.getElementById("teacherName").value;
+
+      if (!name || !email || !period || !group || !teacher) {
+        alert("Please fill in all fields before submitting.");
+        return;
+      }
+
+      const uploadingMsg = document.createElement("div");
+      uploadingMsg.className = "uploading-message";
+      uploadingMsg.textContent = "Uploading...";
+      document.body.appendChild(uploadingMsg);
+
+      const fileCategories = {
+        overview: document.getElementById("upload-overview").files,
+        midrange: document.getElementById("upload-midrange").files,
+        closeup: document.getElementById("upload-closeup").files,
+        marker: document.getElementById("upload-marker").files
+      };
+
+      // Flatten uploads into one array of {category, filename, data}
+      const base64Files = [];
+
+      try {
+        for (const [category, fileList] of Object.entries(fileCategories)) {
+          for (let i = 0; i < fileList.length; i++) {
+            const file = fileList[i];
+
+            // Resize/compress to keep Apps Script requests reliable
+            const base64DataUrl = await resizeAndConvert(file);
+
+            base64Files.push({
+              category,
+              filename: file.name,
+              // remove "data:image/jpeg;base64,"
+              data: String(base64DataUrl).split(",")[1] || ""
+            });
+          }
+        }
+
+        if (base64Files.length === 0) {
+          alert("Please select at least one image before submitting.");
+          document.body.removeChild(uploadingMsg);
+          return;
+        }
+
+        const payload = {
+          name,
+          email,
+          period,
+          group,
+          teacher,
+          files: JSON.stringify(base64Files)
+        };
+
+        // no-cors is most reliable for GAS web apps; we show a clean local confirmation
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: new URLSearchParams(payload)
+        });
+
+        document.body.removeChild(uploadingMsg);
+        showConfirmation("✅ Submitted. Check your email for upload links.");
+      } catch (err) {
+        console.error(err);
+        try { document.body.removeChild(uploadingMsg); } catch(e) {}
+        showConfirmation("⚠️ Upload failed. Try fewer photos at once.");
+      }
+    }
+
+    function resizeAndConvert(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+          img.onload = async function () {
+            // Target size: reliable for GAS
+            const MAX_WIDTH = 1280;
+            const scale = Math.min(1, MAX_WIDTH / img.width);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+
+            const p = pica();
+            try {
+              await p.resize(img, canvas);
+
+              // JPEG @ 0.75 keeps detail but avoids massive payloads
+              canvas.toBlob(blob => {
+                const fr = new FileReader();
+                fr.onloadend = () => resolve(fr.result);
+                fr.readAsDataURL(blob);
+              }, "image/jpeg", 0.75);
+
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = e.target.result;
+        };
+
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showConfirmation(message) {
+      const confirmation = document.createElement("div");
+      confirmation.textContent = message;
+      confirmation.className = "confirmation-message";
+      document.body.appendChild(confirmation);
+      setTimeout(() => confirmation.remove(), 5000);
+    }
+  </script>
+</body>
+</html>
